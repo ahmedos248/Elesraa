@@ -13,6 +13,21 @@
   --font-arabic: "Noto Sans Arabic", sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 html[lang="ar"] body {
   font-family: "Noto Sans Arabic", sans-serif;
 }
