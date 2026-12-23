@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #193425;
+  --color-brand: #008237;
+  --color-cream: #f3f2e8;
+  --color-paper: #fbfaf5;
+  --color-line: #d8ddcf;
+  --color-gold: #f2b000;
+  --color-green: #00682f;
+  --font-sans: "DM Sans", sans-serif;
+  --font-serif: "Marcellus", "Noto Sans Arabic", serif;
+  --font-arabic: "Noto Sans Arabic", sans-serif;
+}
+
+html[lang="ar"] body {
+  font-family: "Noto Sans Arabic", sans-serif;
+}
