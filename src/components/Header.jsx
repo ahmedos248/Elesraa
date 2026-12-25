@@ -1,5 +1,6 @@
-export default function Header({ text, language, menuOpen, setMenuOpen, toggleLanguage }) {
+export default function Header({ text, language, menuOpen, setMenuOpen, toggleLanguage, inboxAuthenticated }) {
   const closeMenu = () => setMenuOpen(false);
+  const inboxLinkText = inboxAuthenticated ? text.navCompanyInbox : text.navSignIn;
 
   return (
     <header className="relative z-20 flex h-[100px] items-center justify-between border-b border-line bg-paper/95 px-[5vw] max-[760px]:h-[84px]" id="top">
@@ -23,7 +24,7 @@ export default function Header({ text, language, menuOpen, setMenuOpen, toggleLa
         <a className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-px after:w-0 after:bg-brand after:transition-all hover:after:w-full" href="/collections" onClick={closeMenu}>{text.navCollections}</a>
         <a className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-px after:w-0 after:bg-brand after:transition-all hover:after:w-full" href="/about" onClick={closeMenu}>{text.navAbout}</a>
         <a className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-px after:w-0 after:bg-brand after:transition-all hover:after:w-full" href="/contact" onClick={closeMenu}>{text.navContact}</a>
-        <a className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-px after:w-0 after:bg-brand after:transition-all hover:after:w-full" href="/inbox" onClick={closeMenu}>{text.navInbox}</a>
+        <a className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-px after:w-0 after:bg-brand after:transition-all hover:after:w-full" href="/inbox" onClick={closeMenu}>{inboxLinkText}</a>
         <button className="lang-toggle cursor-pointer rounded-full border border-line bg-transparent px-4 py-3 text-[11px] font-semibold" type="button" aria-label={language === "en" ? "Switch to Arabic" : "Switch to English"} onClick={toggleLanguage}>
           {language === "en" ? "العربية" : "English"}
         </button>
