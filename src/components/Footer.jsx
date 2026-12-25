@@ -1,4 +1,6 @@
-export default function Footer({ text }) {
+export default function Footer({ text, inboxAuthenticated }) {
+  const inboxLinkText = inboxAuthenticated ? text.navCompanyInbox : text.navSignIn;
+
   return (
     <footer className="border-t border-line bg-paper px-[5vw]">
       <div className="grid grid-cols-[1.4fr_.7fr_1fr] gap-12 py-12 max-[760px]:grid-cols-2 max-[760px]:gap-9 max-[480px]:grid-cols-1">
@@ -15,7 +17,7 @@ export default function Footer({ text }) {
             <a className="transition-colors hover:text-brand" href="/collections">{text.navCollections}</a>
             <a className="transition-colors hover:text-brand" href="/about">{text.navAbout}</a>
             <a className="transition-colors hover:text-brand" href="/contact">{text.navContact}</a>
-            <a className="transition-colors hover:text-brand" href="/inbox">{text.navInbox}</a>
+            <a className="transition-colors hover:text-brand" href="/inbox">{inboxLinkText}</a>
           </nav>
         </div>
         <div>

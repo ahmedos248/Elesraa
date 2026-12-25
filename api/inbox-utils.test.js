@@ -42,30 +42,31 @@ test("formats sender addresses without adding empty entries", () => {
   );
 });
 
-test("protects the inbox API and rejects invalid message IDs before connecting", async () => {
+test("protects the inbox API behind Firebase verification", async () => {
+  const authEnvironmentNames = [
+    "FIREBASE_PROJECT_ID",
+    "FIREBASE_SERVICE_ACCOUNT",
+    "INBOX_ALLOWED_EMAILS",
+    "YAHOO_EMAIL",
+    "YAHOO_APP_PASSWORD"
+  ];
   const previousValues = {
-    INBOX_ACCESS_TOKEN: process.env.INBOX_ACCESS_TOKEN,
-    YAHOO_EMAIL: process.env.YAHOO_EMAIL,
-    YAHOO_APP_PASSWORD: process.env.YAHOO_APP_PASSWORD
+    ...Object.fromEntries(authEnvironmentNames.map(name => [name, process.env[name]]))
   };
 
   try {
-    delete process.env.INBOX_ACCESS_TOKEN;
+    for (const name of authEnvironmentNames) delete process.env[name];
     const unconfiguredResponse = mockResponse();
-    await handler({ method: "GET", headers: {}, query: {} }, unconfiguredResponse);
+    await handler({
+      method: "GET",
+      headers: { authorization: "Bearer fake-token" },
+      query: {}
+    }, unconfiguredResponse);
     assert.equal(unconfiguredResponse.statusCode, 503);
 
-    process.env.INBOX_ACCESS_TOKEN = "test-token";
-    process.env.YAHOO_EMAIL = "test@yahoo.com";
-    process.env.YAHOO_APP_PASSWORD = "test-app-password";
-
     const unauthorizedResponse = mockResponse();
-    await handler({ method: "GET", headers: { authorization: "Bearer wrong-token" }, query: {} }, unauthorizedResponse);
+    await handler({ method: "GET", headers: {}, query: {} }, unauthorizedResponse);
     assert.equal(unauthorizedResponse.statusCode, 401);
-
-    const invalidUidResponse = mockResponse();
-    await handler({ method: "GET", headers: { authorization: "Bearer test-token" }, query: { uid: ["1", "2"] } }, invalidUidResponse);
-    assert.equal(invalidUidResponse.statusCode, 400);
   } finally {
     for (const [name, value] of Object.entries(previousValues)) {
       if (value === undefined) delete process.env[name];

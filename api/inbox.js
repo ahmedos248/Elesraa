@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { ImapFlow } from "imapflow";
 import PostalMime from "postal-mime";
+import { authorizeInboxRequest } from "../lib/firebase-auth.js";
 import { formatAddressList, isPromotional } from "./inbox-utils.js";
 
 const MAX_MESSAGES = 30;
@@ -11,18 +11,6 @@ function sendJson(response, status, body) {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("Content-Type", "application/json; charset=utf-8");
   return response.status(status).json(body);
-}
-
-function authorized(request) {
-  const expected = process.env.INBOX_ACCESS_TOKEN;
-  const provided = request.headers.authorization?.match(/^Bearer (.+)$/i)?.[1];
-
-  if (!expected || !provided) return false;
-
-  const expectedBuffer = Buffer.from(expected);
-  const providedBuffer = Buffer.from(provided);
-  return expectedBuffer.length === providedBuffer.length &&
-    timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
 function createClient() {
@@ -72,12 +60,21 @@ export default async function handler(request, response) {
     return sendJson(response, 405, { error: "Method not allowed." });
   }
 
-  if (!process.env.INBOX_ACCESS_TOKEN) {
-    return sendJson(response, 503, { error: "The inbox dashboard is not configured." });
+  let access;
+  try {
+    access = await authorizeInboxRequest(request);
+  } catch (error) {
+    console.error("Firebase inbox authorization failed:", error instanceof Error ? error.name : "Unknown error");
+    return sendJson(response, 503, { error: "Could not verify inbox access. Try again later." });
   }
 
-  if (!authorized(request)) {
-    return sendJson(response, 401, { error: "Incorrect inbox access token." });
+  if (access.status !== 200) {
+    const statusMessage = access.status === 401
+      ? "Sign in with an authorized account."
+      : access.status === 403
+        ? "This account is not authorized to access the inbox."
+        : "Firebase inbox authentication is not configured.";
+    return sendJson(response, access.status, { error: statusMessage });
   }
 
   if (!process.env.YAHOO_EMAIL || !process.env.YAHOO_APP_PASSWORD) {
